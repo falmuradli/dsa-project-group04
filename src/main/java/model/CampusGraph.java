@@ -11,8 +11,7 @@ public class CampusGraph {
         adjacencyList.put(name, new ArrayList<>());
     }
 
-    public void addRoad(String from, String to, int travelTime)
-    {
+    public void addRoad(String from, String to, int travelTime) {
         if (travelTime < 0) throw new IllegalArgumentException("Travel time can't be negative");
 
 
@@ -26,7 +25,7 @@ public class CampusGraph {
 
     }
 
-    public long shortestTravelTime(String from, String to) {
+    public Route shortestRoute(String from, String to) {
         if (from == null || to == null
                 || !adjacencyList.containsKey(from)
                 || !adjacencyList.containsKey(to)) {
@@ -55,7 +54,7 @@ public class CampusGraph {
             }
 
             if (current == null) {
-                return -1;
+                return null;
             }
             if (current.equals(to)) {
                 List<String> path = new ArrayList<>();
@@ -69,7 +68,7 @@ public class CampusGraph {
 
                 Collections.reverse(path);
                 System.out.println(path);
-                return bestDistance;
+                return new Route(path, bestDistance);
             }
 
             visited.add(current);
