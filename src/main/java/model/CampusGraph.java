@@ -24,6 +24,9 @@ public class CampusGraph {
         toRoads.add(new Road(from, travelTime));
 
     }
+    public boolean hasVertex(String name) {
+        return adjacencyList.containsKey(name);
+    }
 
     public Route shortestRoute(String from, String to) {
         if (from == null || to == null

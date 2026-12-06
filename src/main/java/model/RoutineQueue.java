@@ -1,5 +1,5 @@
 package model;
-
+import java.util.*;
 public class RoutineQueue {
 
     static class Node {
@@ -67,5 +67,13 @@ public class RoutineQueue {
         }
         return false;
     }
+
+    public List<Request> toList() {
+    List<Request> result = new ArrayList<>();
+    for (Node current = head; current != null; current = current.next) {
+        result.add(current.request);
+    }
+    return result;
+}
 
 }
