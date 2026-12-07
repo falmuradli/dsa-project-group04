@@ -15,6 +15,7 @@ public class Request {
     private final RequestType type;
 
     private RequestState state;
+    private String assignedVehicleId;
 
     public Request(String id,
                     String destination,
@@ -29,6 +30,7 @@ public class Request {
         this.urgency = urgency;
         this.type = type;
         this.state = RequestState.PENDING;
+        this.assignedVehicleId= null;
     }
 
     public RequestState getState() {
@@ -50,6 +52,46 @@ public class Request {
     public RequestType getType() {
         return type;
     }
+    
+    public String getPackageId() {
+        return packageId;
+    }
+
+    public String getDestination() {
+        return destination;
+    }
+
+    public String getAssignedVehicleId() {
+        return assignedVehicleId;
+    }
+
+    public void markAssigned(String vehicleId) {
+        if (state != RequestState.PENDING) {
+            throw new IllegalStateException("Illegal transition: " + id + " is " + state
+                    + ", but it must be PENDING to be assigned");
+        }
+        this.state = RequestState.ASSIGNED;
+        this.assignedVehicleId = vehicleId;
+    }
+
+    public void markCompleted() {
+        requireState(RequestState.ASSIGNED, "completed");
+        this.state = RequestState.COMPLETED;
+    }
+
+    public void markCancelled() {
+        requireState(RequestState.PENDING, "cancelled");
+        this.state = RequestState.CANCELLED;
+    }
+
+    private void requireState(RequestState required, String action) {
+        if (state != required) {
+            throw new IllegalStateException("Illegal transition: " + id + " is " + state
+                    + ", but it must be " + required + " to be " + action);
+        }
+    }
+
+
     static void main(String[] args) {
 
         Request routine = new Request("R1", "C", "P1", 1L, 0, RequestType.ROUTINE);
