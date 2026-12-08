@@ -52,6 +52,11 @@ public class Dispatcher {
     private final List<Request> requests = new ArrayList<>();
     private long nextSequence =1;
 
+    public void addVertex(String name) {
+        requireId(name, "Building");
+        graph.addVertex(name);
+    }
+    
     public void addRoad(String from, String to, int travelTime) {
        graph.addRoad(from, to, travelTime);
 
