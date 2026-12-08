@@ -4,7 +4,7 @@ import java.util.*;
 
 public class CampusGraph {
 
-    private Map<String, List<Road>> adjacencyList = new HashMap<>();
+    private final Map<String, List<Road>> adjacencyList = new HashMap<>();
 
     public void addVertex(String name) {
         if(adjacencyList.containsKey(name)) throw new IllegalArgumentException("This building already exists");
@@ -24,6 +24,7 @@ public class CampusGraph {
         toRoads.add(new Road(from, travelTime));
 
     }
+
     public boolean hasVertex(String name) {
         return adjacencyList.containsKey(name);
     }

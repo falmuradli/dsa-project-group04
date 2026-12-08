@@ -7,14 +7,13 @@ public class PackageTree {
 
     private Node root;
 
-
     private static class Node {
+
         private Package value;
 
         private Node left;
 
         private Node right;
-
 
         Node(Package value) {
             this.value = value;
