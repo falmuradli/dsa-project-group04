@@ -1,5 +1,8 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PackageTree {
 
     private Node root;
@@ -130,4 +133,18 @@ public class PackageTree {
 
         return true;
     }
+
+    public List<Package> inOrder() {
+        List<Package> result = new ArrayList<>();
+        inOrder(root, result);
+        return result;
+    }
+    
+    private void inOrder(Node node, List<Package> result) {
+        if (node == null) return;
+        inOrder(node.left, result);
+        result.add(node.value);
+        inOrder(node.right, result);
+    }
+
 }
