@@ -52,6 +52,15 @@ public class VehicleList {
         return true;
     }
 
+    public boolean release(String id, String newLocation) {
+        Vehicle vehicle = find(id);
+        if(vehicle == null) {
+            return false;
+        }
+        vehicle.release(newLocation);
+        return true;
+    }
+
 
     public boolean delete(String id) {
         Node previous = null;

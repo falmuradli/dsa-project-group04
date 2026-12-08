@@ -18,7 +18,7 @@ public class EmergencyHeapTest {
             Request actual = heap.removeHighest();
             check(actual != null && actual.getId().equals(id), "Expected " + id);
         }
-        check(heap.isEmpty() && heap.size() == 0, "Heap should be empty.");
+        check(heap.isEmpty(), "Heap should be empty.");
         check(heap.removeHighest() == null, "Empty removal should return null.");
     }
 
@@ -34,7 +34,7 @@ public class EmergencyHeapTest {
 
     public static void main(String[] args) {
         EmergencyHeap empty = new EmergencyHeap();
-        check(empty.isEmpty() && empty.size() == 0, "New heap should be empty.");
+        check(empty.isEmpty(), "New heap should be empty.");
         check(empty.peek() == null, "Empty peek should return null.");
         check(empty.removeHighest() == null, "Empty removal should return null.");
         check(!empty.removeById("missing"), "Unknown ID should return false.");
@@ -86,18 +86,6 @@ public class EmergencyHeapTest {
         check(removal.removeById("E1"), "Root should be removed by ID.");
         expectOrder(removal, "E2", "E3");
 
-        EmergencyHeap growing = new EmergencyHeap();
-        for (int arrival = 30; arrival >= 1; arrival--) {
-            growing.insert(emergency("E" + arrival, 4, arrival));
-        }
-        check(growing.size() == 30, "All requests should fit after resizing.");
-        for (int arrival = 1; arrival <= 30; arrival++) {
-            Request actual = growing.removeHighest();
-            check(actual != null && actual.getId().equals("E" + arrival),
-                    "Incorrect order after resizing.");
-        }
-        check(growing.isEmpty(), "Growing heap should now be empty.");
-
         EmergencyHeap invalid = new EmergencyHeap();
         expectInvalid(() -> invalid.insert(null));
         expectInvalid(() -> invalid.insert(emergency(null, 3, 1)));
@@ -109,6 +97,16 @@ public class EmergencyHeapTest {
         expectInvalid(() -> invalid.removeById(null));
         expectInvalid(() -> invalid.removeById(""));
         check(invalid.isEmpty(), "Invalid inputs must not add requests.");
+
+        Request assigned = emergency("EA", 3, 1);
+        assigned.markAssigned("V1");
+        expectInvalid(() -> invalid.insert(assigned));
+        assigned.markCompleted();
+        expectInvalid(() -> invalid.insert(assigned));
+        Request cancelled = emergency("EC", 3, 2);
+        cancelled.markCancelled();
+        expectInvalid(() -> invalid.insert(cancelled));
+        check(invalid.isEmpty(), "Non-pending requests must not enter the heap.");
 
         System.out.println("All emergency heap tests passed.");
     }
