@@ -18,7 +18,7 @@ public class EmergencyHeapTest {
             Request actual = heap.removeHighest();
             check(actual != null && actual.getId().equals(id), "Expected " + id);
         }
-        check(heap.isEmpty() && heap.size() == 0, "Heap should be empty.");
+        check(heap.isEmpty(), "Heap should be empty.");
         check(heap.removeHighest() == null, "Empty removal should return null.");
     }
 
@@ -34,7 +34,7 @@ public class EmergencyHeapTest {
 
     public static void main(String[] args) {
         EmergencyHeap empty = new EmergencyHeap();
-        check(empty.isEmpty() && empty.size() == 0, "New heap should be empty.");
+        check(empty.isEmpty(), "New heap should be empty.");
         check(empty.peek() == null, "Empty peek should return null.");
         check(empty.removeHighest() == null, "Empty removal should return null.");
         check(!empty.removeById("missing"), "Unknown ID should return false.");

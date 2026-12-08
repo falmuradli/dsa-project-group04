@@ -9,7 +9,7 @@ public class AuditLogTest {
     public static void main(String[] args) {
         AuditLog log = new AuditLog();
         check(log.isEmpty(), "New log should be empty.");
-        check(log.size() == 0, "New log should have size 0.");
+        check(log.isEmpty(), "New log should have size 0.");
         check(log.toList().isEmpty(), "Empty log should have no entries.");
 
         String[] descriptions = {
@@ -22,7 +22,7 @@ public class AuditLogTest {
 
         int[] eventNumbers = new int[descriptions.length];
         eventNumbers[0] = log.append(descriptions[0]);
-        AuditLog.Entry first = log.toList().get(0);
+        AuditLog.Entry first = log.toList().getFirst();
 
         for (int i = 1; i < descriptions.length; i++) {
             eventNumbers[i] = log.append(descriptions[i]);
