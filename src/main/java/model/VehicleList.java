@@ -45,7 +45,7 @@ public class VehicleList {
 
     public boolean assign(String id, String requestId) {
         Vehicle vehicle = find(id);
-        if(vehicle == null) {
+        if(vehicle == null || !vehicle.isAvailable()) {
             return false;
         }
         vehicle.assign(requestId);

@@ -29,11 +29,16 @@ public class Vehicle {
     }
 
     public boolean isAvailable() {
-        return assignedRequestId == null;
+        return getVehicleState() == VehicleState.AVAILABLE;
     }
 
     public String getAssignedRequestId() {
         return assignedRequestId;
+    }
+
+    public VehicleState getVehicleState() {
+        return assignedRequestId == null ?
+                VehicleState.AVAILABLE : VehicleState.BUSY;
     }
 
     public void assign(String requestId) {
