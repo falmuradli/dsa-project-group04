@@ -57,6 +57,6 @@ public class Vehicle {
     @Override 
     public String toString(){
         String caps = canHandleRoutine && canHandleEmergency ? "BOTH" : canHandleRoutine ? "ROUTINE" : "EMERGENCY";
-        return id + "at=" + location + " caps = " + caps + " " + (isAvailable() ? "AVAILABLE" : "BUSY(" + assignedRequestId + ") ");
+        return id + " at=" + location + " caps = " + caps + " " + (isAvailable() ? "AVAILABLE" : "BUSY(" + assignedRequestId + ") ");
     }
 }
