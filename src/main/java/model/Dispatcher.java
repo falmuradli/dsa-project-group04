@@ -52,6 +52,10 @@ public class Dispatcher {
     private final List<Request> requests = new ArrayList<>();
     private long nextSequence =1;
 
+    public void start() {
+        graph.lock();
+    }
+
     public void addVertex(String name) {
         requireId(name, "Building");
         graph.addVertex(name);
@@ -83,6 +87,7 @@ public class Dispatcher {
 
     public void addRoutineRequest(String id, String packageId) {
         requireId(id, "Request");
+        requireId(packageId, "Package");
         if (findRequest(id) != null) {
             throw new IllegalArgumentException("Duplicate request ID: " + id);
         }
@@ -110,6 +115,7 @@ public class Dispatcher {
     }
 
     public Assignment dispatch() {
+        start();
         Request chosen = null;
         Candidate best = null;
 
@@ -157,8 +163,8 @@ public class Dispatcher {
             if (route == null) continue;   // no road to the destination
 
             if (best == null
-                    || route.getCost() < best.route.getCost()
-                    || (route.getCost() == best.route.getCost() && vehicle.getId().compareTo(best.vehicle.getId()) < 0)) {
+                    || route.getTravelTime() < best.route.getTravelTime()
+                    || (route.getTravelTime() == best.route.getTravelTime() && vehicle.getId().compareTo(best.vehicle.getId()) < 0)) {
                 best = new Candidate(vehicle, route);
             }
         }
@@ -167,8 +173,13 @@ public class Dispatcher {
 
     public Request complete(String requestId) {
         Request request = requireRequest(requestId);
-        request.markCompleted();                                          
-        vehicles.release(request.getAssignedVehicleId(), request.getDestination());
+        request.requireState(RequestState.ASSIGNED, "completed");
+        Vehicle vehicle = vehicles.find(request.getAssignedVehicleId());
+        if (vehicle == null || !requestId.equals(vehicle.getAssignedRequestId())
+                || !vehicles.release(vehicle.getId(), request.getDestination())) {
+            throw new IllegalStateException("No matching vehicle assignment for request " + requestId);
+        }
+        request.markCompleted();
         return request;
     }
 
@@ -184,6 +195,7 @@ public class Dispatcher {
     }
 
     public void deletePackage(String id) {
+        requireId(id, "Package");
         if (packages.findById(id) == null) {
             throw new IllegalArgumentException("Unknown package ID: " + id);
         }
@@ -263,8 +275,8 @@ public class Dispatcher {
     }
 
     private void requireId(String id, String type) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException(type + " ID cannot be empty");
+        if (id == null || !id.matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
+            throw new IllegalArgumentException("Invalid " + type + " ID: " + id);
         }
     }
 }

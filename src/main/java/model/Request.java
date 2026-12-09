@@ -84,7 +84,7 @@ public class Request {
         this.state = RequestState.CANCELLED;
     }
 
-    private void requireState(RequestState required, String action) {
+    void requireState(RequestState required, String action) {
         if (state != required) {
             throw new IllegalStateException("Illegal transition: " + id + " is " + state
                     + ", but it must be " + required + " to be " + action);

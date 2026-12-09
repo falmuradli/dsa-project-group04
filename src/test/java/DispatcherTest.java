@@ -308,7 +308,20 @@ public class DispatcherTest {
         check(d.dispatch() == null, "Cancelled requests must not be dispatched.");
     }
 
+    private static void largeRouteComparison() {
+        Dispatcher d = campus("A", "B", "C");
+        d.addRoad("A", "B", Integer.MAX_VALUE);
+        d.addRoad("B", "C", Integer.MAX_VALUE);
+        d.addVehicle("V1", "A", true, true);
+        d.addVehicle("V2", "C", true, true);
+        d.addEmergencyRequest("E1", "C", 5);
+        assignment(d.dispatch(), "E1", "V2", 0);
+        d.addEmergencyRequest("E2", "C", 4);
+        assignment(d.dispatch(), "E2", "V1", 4_294_967_294L);
+    }
+
     public static void main(String[] args) {
+        largeRouteComparison();
         requestCreation();
         referenceScenario();
         priorityAndTies();

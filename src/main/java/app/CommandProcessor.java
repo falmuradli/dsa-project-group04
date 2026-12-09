@@ -3,12 +3,16 @@ package app;
 import model.AuditLog;
 import model.Dispatcher;
 import model.Package;
+import model.PackageLoading;
 import model.Request;
 import model.RequestType;
 import model.Route;
+import model.ServiceWindows;
 import model.Vehicle;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class CommandProcessor {
     private final Dispatcher dispatcher = new Dispatcher();
@@ -33,7 +37,7 @@ public class CommandProcessor {
         if (text.isEmpty() || text.startsWith("#")) return null;
 
         String[] t = text.split("\\s+");
-        String command = t[0].toUpperCase();
+        String command = t[0].toUpperCase(Locale.ROOT);
         note = "CMD " + text;
         try {
             String output = run(command, t);
@@ -59,6 +63,10 @@ public class CommandProcessor {
                 args(t, 3, "ADD_ROAD <from> <to> <travelTime>");
                 dispatcher.addRoad(t[1], t[2], integer(t[3], "travel time"));
                 return "Road " + t[1] + " - " + t[2] + " (" + t[3] + ") added.";
+            case "START":
+                args(t, 0, "START");
+                dispatcher.start();
+                return "Map locked.";
             case "ADD_VEHICLE":
                 args(t, 3, "ADD_VEHICLE <id> <location> <ROUTINE|EMERGENCY|BOTH>");
                 addVehicle(t);
@@ -90,6 +98,10 @@ public class CommandProcessor {
                 args(t, 1, "DELETE_VEHICLE <id>");
                 dispatcher.deleteVehicle(t[1]);
                 return "Vehicle " + t[1] + " deleted.";
+            case "DELETE_PACKAGE":
+                args(t, 1, "DELETE_PACKAGE <id>");
+                dispatcher.deletePackage(t[1]);
+                return "Package " + t[1] + " deleted.";
             case "SHOW_REQUESTS":
                 args(t, 0, "SHOW_REQUESTS");
                 return showRequests();
@@ -105,17 +117,22 @@ public class CommandProcessor {
             case "SHOW_LOG":
                 args(t, 0, "SHOW_LOG");
                 return showLog();
+            case "PLAN_LOAD":
+                return planLoad(t);
+            case "PLAN_WINDOWS":
+                return planWindows(t);
             case "EXIT":
             case "QUIT":
+                args(t, 0, command);
                 exitRequested = true;
                 return "Bye.";
             default:
-                throw new IllegalArgumentException("Unknown command '" + t[0] + "'. Type HELP for the list.");
+                throw new IllegalArgumentException("Unknown command '" + t[0] + "'. See README.md for the command list.");
         }
     }
 
     private void addVehicle(String[] t) {
-        String caps = t[3].toUpperCase();
+        String caps = t[3].toUpperCase(Locale.ROOT);
         boolean routine;
         boolean emergency;
         switch (caps) {
@@ -181,7 +198,7 @@ public class CommandProcessor {
         StringBuilder sb = new StringBuilder();
         for (Package p : list) {
             if (sb.length() > 0) sb.append('\n');
-            sb.append(p);
+            sb.append(p.getId()).append(" dest=").append(p.getDestination());
         }
         return sb.toString();
     }
@@ -201,6 +218,64 @@ public class CommandProcessor {
             sb.append(e);
         }
         return sb.length() == 0 ? "(log is empty)" : sb.toString();
+    }
+
+    private String planLoad(String[] tokens) {
+        if (tokens.length < 3) {
+            throw new IllegalArgumentException("Usage: PLAN_LOAD <vehicleId> <capacity> [packageId:weight:value ...]");
+        }
+        Vehicle vehicle = planningVehicle(tokens[1]);
+        if (!vehicle.canHandle(RequestType.ROUTINE)) {
+            throw new IllegalArgumentException("Vehicle cannot carry routine packages: " + vehicle.getId());
+        }
+        int capacity = integer(tokens[2], "capacity");
+        List<PackageLoading.Option> packages = new ArrayList<>();
+        for (int i = 3; i < tokens.length; i++) {
+            String[] fields = planningFields(tokens[i], "packageId:weight:value");
+            if (dispatcher.getPackageTree().findById(fields[0]) == null) {
+                throw new IllegalArgumentException("Unknown package ID: " + fields[0]);
+            }
+            packages.add(new PackageLoading.Option(fields[0],
+                    integer(fields[1], "weight"), integer(fields[2], "value")));
+        }
+        PackageLoading.Plan plan = PackageLoading.maximize(capacity, packages);
+        return "Load " + vehicle.getId() + " packages=" + plan.packageIds()
+                + " weight=" + plan.totalWeight() + "/" + capacity + " value=" + plan.totalValue();
+    }
+
+    private String planWindows(String[] tokens) {
+        if (tokens.length < 2) {
+            throw new IllegalArgumentException("Usage: PLAN_WINDOWS <vehicleId> [windowId:start:end ...]");
+        }
+        Vehicle vehicle = planningVehicle(tokens[1]);
+        List<ServiceWindows.Window> windows = new ArrayList<>();
+        for (int i = 2; i < tokens.length; i++) {
+            String[] fields = planningFields(tokens[i], "windowId:start:end");
+            if (!fields[0].matches("[A-Za-z0-9][A-Za-z0-9_-]*")) {
+                throw new IllegalArgumentException("Invalid window ID: " + fields[0]);
+            }
+            windows.add(new ServiceWindows.Window(fields[0],
+                    integer(fields[1], "start time"), integer(fields[2], "end time")));
+        }
+        List<ServiceWindows.Window> selected = ServiceWindows.select(windows);
+        return "Windows " + vehicle.getId() + " " + selected.stream()
+                .map(window -> window.id() + "[" + window.start() + "," + window.end() + ")")
+                .toList() + " count=" + selected.size();
+    }
+
+    private Vehicle planningVehicle(String id) {
+        for (Vehicle vehicle : dispatcher.getVehicles()) {
+            if (vehicle.getId().equals(id)) return vehicle;
+        }
+        throw new IllegalArgumentException("Unknown vehicle ID: " + id);
+    }
+
+    private static String[] planningFields(String token, String format) {
+        String[] fields = token.split(":", -1);
+        if (fields.length != 3) {
+            throw new IllegalArgumentException("Expected " + format + ", got '" + token + "'");
+        }
+        return fields;
     }
 
     private static void args(String[] t, int expected, String usage) {

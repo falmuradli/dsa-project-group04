@@ -5,13 +5,25 @@ import java.util.*;
 public class CampusGraph {
 
     private final Map<String, List<Road>> adjacencyList = new HashMap<>();
+    private boolean locked;
+
+    void lock() {
+        locked = true;
+    }
+
+    private void requireUnlocked() {
+        if (locked) throw new IllegalStateException("The campus map is locked");
+    }
 
     public void addVertex(String name) {
+        requireUnlocked();
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Building ID cannot be empty");
         if(adjacencyList.containsKey(name)) throw new IllegalArgumentException("This building already exists");
         adjacencyList.put(name, new ArrayList<>());
     }
 
     public void addRoad(String from, String to, int travelTime) {
+        requireUnlocked();
         if (travelTime < 0) throw new IllegalArgumentException("Travel time can't be negative");
 
 
@@ -51,7 +63,8 @@ public class CampusGraph {
 
             for (String building : distance.keySet()) {
                 long cost = distance.get(building);
-                if (!visited.contains(building) && cost < bestDistance) {
+                if (!visited.contains(building) && (cost < bestDistance
+                        || (cost == bestDistance && current != null && building.compareTo(current) < 0))) {
                     current = building;
                     bestDistance = cost;
                 }
@@ -72,7 +85,6 @@ public class CampusGraph {
                 path.add(from);
 
                 Collections.reverse(path);
-                System.out.println(path);
                 return new Route(path, bestDistance);
             }
 
