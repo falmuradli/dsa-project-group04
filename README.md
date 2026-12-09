@@ -4,15 +4,13 @@ A deterministic command-driven simulation for routine deliveries and emergencies
 
 | Team member | Student ID | Contribution |
 | --- | --- | --- |
-| Faig Almuradli | 23168 | Campus graph, route finding, and project structure |
-| Konul Abbasova | 20408 | Doubly linked audit log |
-| Maryam Aliyeva | **To confirm before submission** | Emergency heap, request getters, and core tests |
-
-The first two IDs come from the team's university email addresses in Git history. Confirm the roster and IDs before submitting.
+| Faig Almuradli | 23168 | Package tree, routine queue, routing, and bonuses |
+| Konul Abbasova | 20408 | Vehicle list, dispatcher, audit log, and interface |
+| Maryam Aliyeva | 23162 | Emergency heap, request getters, and tests |
 
 ## Build, run, and test
 
-Run from the project directory with JDK 21 or newer.
+Language: Java 21. Run from the project directory with JDK 21 or newer.
 
 ### Windows PowerShell
 
@@ -38,7 +36,13 @@ for test in src/test/java/*Test.java; do
 done
 ```
 
-For an interactive session, run `java -cp <classes> app.Main` without piping in the sample. The application reads one command per line. Blank lines and lines beginning with `#` are ignored. `EXIT`, `QUIT`, and end of input end the session.
+For an interactive session, after compiling, run this command in the same terminal. It works in PowerShell, macOS, and Linux:
+
+```sh
+java -cp "$classes" app.Main
+```
+
+The application reads one command per line. Blank lines and lines beginning with `#` are ignored. `EXIT`, `QUIT`, and end of input end the session.
 
 The sample assigns `E1` to `V1` along `A-B-C-D` at cost 7. Cancellation of the assigned emergency produces an expected error. Completion leaves `V1` available at `D` and `R1` pending. The test suites exit with a nonzero status if an assertion fails.
 
@@ -72,6 +76,8 @@ Dispatch tries emergencies in descending urgency and then ascending arrival sequ
 Each executed or rejected command generates one numbered audit entry. Request sequence numbers increase independently as requests are accepted. Malformed commands report an error and processing continues.
 
 ## Claimed bonuses
+
+Run each demonstration below in a fresh interactive session using the command above.
 
 ### B-3 — 0/1 package loading
 
