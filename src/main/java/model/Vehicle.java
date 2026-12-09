@@ -29,24 +29,35 @@ public class Vehicle {
     }
 
     public boolean isAvailable() {
-        return assignedRequestId == null;
+        return getVehicleState() == VehicleState.AVAILABLE;
     }
+
     public String getAssignedRequestId(){
         return assignedRequestId;
     }
+
+    public VehicleState getVehicleState() {
+        return assignedRequestId == null ?
+                VehicleState.AVAILABLE : VehicleState.BUSY;
+    }
+
     public void assign(String requestId){
         this.assignedRequestId=requestId;
     }
+
     public void release(String newLocation){
-        this.assignedRequestId =null;
+        this.assignedRequestId = null;
         this.location = newLocation;
     }
+
     public boolean canHandle(RequestType type){
         return type == RequestType.ROUTINE ? canHandleRoutine : canHandleEmergency;
     }
+
     @Override 
     public String toString(){
         String caps = canHandleRoutine && canHandleEmergency ? "BOTH" : canHandleRoutine ? "ROUTINE" : "EMERGENCY";
         return id+ "at=" +location+" caps="+caps+" "+(isAvailable() ? "AVAILABLE" : "BUSY("+assignedRequestId+")"); 
     }
+
 }

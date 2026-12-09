@@ -54,7 +54,7 @@ public class VehicleList {
 
     public boolean release(String id, String newLocation) {
         Vehicle vehicle = find(id);
-        if(vehicle == null) {
+        if(vehicle == null || !vehicle.isAvailable()) {
             return false;
         }
         vehicle.release(newLocation);
