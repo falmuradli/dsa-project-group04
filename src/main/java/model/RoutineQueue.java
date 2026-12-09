@@ -69,11 +69,11 @@ public class RoutineQueue {
     }
 
     public List<Request> toList() {
-    List<Request> result = new ArrayList<>();
-    for (Node current = head; current != null; current = current.next) {
-        result.add(current.request);
+        List<Request> result = new ArrayList<>();
+        for (Node current = head; current != null; current = current.next) {
+            result.add(current.request);
+        }
+        return result;
     }
-    return result;
-}
 
 }

@@ -47,7 +47,7 @@ public class EmergencyHeap {
 
     public boolean removeById(String id) {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Request ID cannot be empty.");
+            throw new IllegalArgumentException("Request ID can't be empty.");
         }
 
         int index = findIndex(id);
@@ -61,10 +61,10 @@ public class EmergencyHeap {
 
     private void validate(Request request) {
         if (request == null) {
-            throw new IllegalArgumentException("Request cannot be null.");
+            throw new IllegalArgumentException("Request can't be null.");
         }
         if (request.getId() == null || request.getId().isBlank()) {
-            throw new IllegalArgumentException("Request ID cannot be empty.");
+            throw new IllegalArgumentException("Request ID can't be empty.");
         }
         if (request.getType() != RequestType.EMERGENCY) {
             throw new IllegalArgumentException("Only emergency requests are allowed.");

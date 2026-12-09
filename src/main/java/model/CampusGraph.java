@@ -60,6 +60,7 @@ public class CampusGraph {
             if (current == null) {
                 return null;
             }
+
             if (current.equals(to)) {
                 List<String> path = new ArrayList<>();
                 String building = to;

@@ -6,12 +6,16 @@ import java.util.List;
 public class AuditLog {
     public static class Entry {
         private final int eventNumber;
+
         private final String description;
+
         private Entry prev;
-        private Entry next; 
-        private Entry (int eventNumber, String description){
-            this.eventNumber=eventNumber;
-            this.description=description;
+
+        private Entry next;
+
+        private Entry (int eventNumber, String description) {
+            this.eventNumber = eventNumber;
+            this.description = description;
         }
 
         public int getEventNumber(){
@@ -32,14 +36,14 @@ public class AuditLog {
     private Entry tail;
     private int size;
 
-    public int append(String description){
+    public int append(String description) {
         Entry entry = new Entry(++size, description);
-        if(tail==null){
-            head=tail=entry;
-        }else{
-            tail.next=entry;
-            entry.prev=tail;
-            tail=entry;
+        if(tail == null) {
+            head = tail = entry;
+        } else {
+            tail.next = entry;
+            entry.prev = tail;
+            tail = entry;
         }
         return entry.eventNumber;
     }
@@ -54,7 +58,7 @@ public class AuditLog {
 
     public List<Entry> toList(){
         List<Entry> res = new ArrayList<>();
-        for(Entry curr = head; curr!=null; curr=curr.next){
+        for(Entry curr = head; curr != null; curr = curr.next){
             res.add(curr);
         }
         return res;
@@ -62,7 +66,7 @@ public class AuditLog {
 
     public List<Entry> toListReversed(){
         List<Entry> res = new ArrayList<>();
-        for(Entry curr = tail; curr!=null;curr=curr.prev){
+        for(Entry curr = tail; curr != null; curr = curr.prev){
             res.add(curr);
         }
         return res;

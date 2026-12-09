@@ -34,9 +34,9 @@ public class VehicleList {
     }
 
     public Vehicle find(String id) {
-        for (Node vehicle = head; vehicle != null; vehicle = vehicle.next){
-            if(vehicle.vehicle.getId().equals(id)){
-                return vehicle.vehicle;
+        for (Node currentVehicle = head; currentVehicle != null; currentVehicle = currentVehicle.next) {
+            if(currentVehicle.vehicle.getId().equals(id)){
+                return currentVehicle.vehicle;
             }
         }
         return null;
@@ -64,14 +64,16 @@ public class VehicleList {
 
     public boolean delete(String id) {
         Node previous = null;
-        for(Node current = head; current!=null; previous=current,current = current.next) {
-            if(current.vehicle.getId().equals(id)){
+        for(Node current = head; current != null; previous = current, current = current.next) {
+            if(current.vehicle.getId().equals(id)) {
+
                 if(previous == null) {
                     head = current.next;
-                } else{
+                } else {
                     previous.next = current.next;
                 }
-                if(current == tail){
+
+                if(current == tail) {
                     tail = previous;
                 }
                 size--;

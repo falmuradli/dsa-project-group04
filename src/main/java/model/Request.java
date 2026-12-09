@@ -94,36 +94,5 @@ public class Request {
 
     static void main(String[] args) {
 
-        Request routine = new Request("R1", "C", "P1", 1L, 0, RequestType.ROUTINE);
-        Request routine1 = new Request("R2", "A", "P2", 2L, 0, RequestType.ROUTINE);
-        Request routine2 = new Request("R3", "B", "P3", 3L, 0, RequestType.ROUTINE);
-        Request routine3 = new Request("R3", "B", "P3", 4L, 0, RequestType.ROUTINE);
-
-        PackageTree packageTree = new PackageTree();
-        packageTree.insert(new Package("P2", "B"));
-        packageTree.insert(new Package("P1", "root"));
-        packageTree.insert(new Package("P4", "B"));
-        //packageTree.insert(new Package("P3", "B"));
-
-
-        System.out.println(packageTree.findById("P3"));
-        System.out.println(packageTree.findById("P4"));
-        System.out.println(packageTree.deleteById("P2"));
-
-        CampusGraph graph = new CampusGraph();
-        graph.addVertex("A");
-        graph.addVertex("B");
-        graph.addVertex("C");
-
-        graph.addRoad("A", "B", 2);
-        graph.addRoad("B", "C", 3);
-        graph.addRoad("A", "C", 8);
-
-        Route route = graph.shortestRoute("A", "C");
-        if (route != null) {
-            System.out.println(route.path());
-            System.out.println(route.travelTime());
-        }
-
     }
 }
