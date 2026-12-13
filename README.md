@@ -10,7 +10,7 @@ A deterministic command-driven simulation for routine deliveries and emergencies
 
 ## Build, run, and test
 
-Language: Java 21. Run from the project directory with JDK 21 or newer.
+The project uses **Java 21**. Run these commands from the project folder with JDK 21 or newer.
 
 ### Windows PowerShell
 
@@ -48,7 +48,7 @@ The sample assigns `E1` to `V1` along `A-B-C-D` at cost 7. Cancellation of the a
 
 ## Commands
 
-Command names and capability tokens are case-insensitive. IDs are case-sensitive. Building, vehicle, package, request, and window IDs start with an ASCII letter or digit and may also contain underscores and hyphens. Buildings, vehicles, and packages each have their own ID namespace. Vehicle and package IDs can be reused after deletion. Request IDs are unique across both request types for the entire session. Duplicate IDs and unknown references are rejected. Roads are undirected and may have parallel entries. Road times are integers from 0 to 2147483647.
+Enter one command per line. Command names and capability values are case-insensitive. IDs are case-sensitive and must start with an ASCII letter or digit. The remaining characters may be ASCII letters, digits, underscores, or hyphens. Duplicate IDs in use and unknown references produce errors. Vehicle and package IDs can be reused after deletion. Request IDs cannot be reused during a session. Invalid commands show an error, and the program keeps running.
 
 | Command | Action |
 | --- | --- |
@@ -71,18 +71,11 @@ Command names and capability tokens are case-insensitive. IDs are case-sensitive
 | `SHOW_LOG` | Show prior command events in chronological order. |
 | `EXIT` or `QUIT` | End the session. |
 
-Dispatch tries emergencies in descending urgency and then ascending arrival sequence. If none is serviceable, it checks routine requests in FIFO order. Skipped requests retain their priority and arrival order. An available vehicle must have the right capability and a route to the destination. The shortest travel time wins, with a lexicographic vehicle ID tie-break. Dijkstra settles equal-distance vertices by lexicographic building ID and retains the first predecessor found at an equal cost. Completion releases the vehicle at the destination. A busy vehicle finishes its assignment before it can accept another.
-
-Each executed or rejected command generates one numbered audit entry. Request sequence numbers increase independently as requests are accepted. Malformed commands report an error and processing continues.
-
 ## Claimed bonuses
 
-Run each demonstration below in a fresh interactive session using the command above.
+### B-3 - 0/1 package loading
 
-### B-3 — 0/1 package loading
-
-`PLAN_LOAD vehicleId capacity [packageId:weight:value ...]` computes a loading plan for one routine-capable vehicle. Every candidate package must exist in the BST and can be selected once. Capacity, weight, and value are nonnegative integers. The dynamic program tracks the greatest value for each reachable total weight. It prefers lower weight on equal value and keeps the earlier candidate combination at the same weight and value. The result is a plan and leaves the simulation state intact.
-
+`PLAN_LOAD vehicleId capacity [packageId:weight:value ...]` uses dynamic programming to find the highest-value load that fits in a vehicle that can handle routine deliveries. Each package must already exist and can be selected only once. Capacity, weight, and value must be nonnegative integers. If two loads have the same value, the lighter one wins. If both weights are equal, the earlier combination wins. The command displays the plan without changing the simulation.
 ```text
 ADD_VERTEX A
 ADD_VEHICLE V1 A BOTH
@@ -94,9 +87,9 @@ PLAN_LOAD V1 50 P1:10:60 P2:20:100 P3:30:120
 
 Expected selection is `[P2, P3]` with weight 50 and value 220. Run `PackageLoadingTest` for the bonus tests.
 
-### B-4 — Greedy service windows
+### B-4 - Greedy service windows
 
-`PLAN_WINDOWS vehicleId [windowId:start:end ...]` selects the largest set of non-overlapping windows for one vehicle. Start and end times are integers with `0 <= start < end`. Intervals use the half-open convention `[start, end)`, so two windows can share an endpoint. Sort order is earliest finish, then earliest start, then lexicographic window ID. The result is a plan and leaves the simulation state intact.
+`PLAN_WINDOWS vehicleId [windowId:start:end ...]` finds the most service windows one vehicle can take without overlap. Times must be whole numbers with 0 <= start < end. A window can start as soon as the previous one ends. The command picks the window that ends earliest. Ties are broken by earlier start time, then by window ID in lexicographic order. It shows the plan without changing the simulation
 
 ```text
 ADD_VERTEX A
